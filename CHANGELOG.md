@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0 — 2026-12-08
+
+- Real VS Code extension package with icon, Marketplace metadata, chat panel, and `@muse` chat participant.
+- Removed QR code from the panel. Chat is the main screen.
+
 ## 0.5.0 — 2026-12-08
 
 - Chat is now first in the panel. Phone QR sign-in is collapsed at the bottom.

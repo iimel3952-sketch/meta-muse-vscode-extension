@@ -110,36 +110,6 @@ async function askFile() {
   await sendChatMessage(prompt);
 }
 
-function pairingCode() {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 8; i++) {
-    if (i === 4) code += '-';
-    code += alphabet[Math.floor(Math.random() * alphabet.length)];
-  }
-  return code;
-}
-
-async function signInWithPhone() {
-  const code = pairingCode();
-  await extensionContext.globalState.update('metaMuse.pairingCode', code);
-  await vscode.commands.executeCommand('workbench.view.extension.metaMuse');
-  vscode.window.showInformationMessage(`Scan the QR code with your phone, sign in to Muse, then tap I signed in on my phone. Code: ${code}`);
-}
-
-async function completePhoneSignIn() {
-  const name = await vscode.window.showInputBox({
-    title: 'Meta Muse phone sign-in',
-    prompt: 'Name or email you signed in with on your phone',
-    placeHolder: 'name@example.com'
-  });
-  if (!name) return;
-  await extensionContext.globalState.update('metaMuse.signedInName', name);
-  await extensionContext.globalState.update('metaMuse.signedInAt', new Date().toISOString());
-  vscode.window.showInformationMessage(`Signed in to Meta Muse on this computer as ${name}.`);
-  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
-  await openBrowser();
-}
 
 async function sendChatMessage(text) {
   const message = String(text || '').trim();
@@ -170,14 +140,6 @@ async function clearChat() {
   if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
 }
 
-async function signOut() {
-  await extensionContext.globalState.update('metaMuse.signedInName', undefined);
-  await extensionContext.globalState.update('metaMuse.signedInAt', undefined);
-  await extensionContext.globalState.update('metaMuse.pairingCode', undefined);
-  vscode.window.showInformationMessage('Signed out of Meta Muse in VS Code.');
-  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
-}
-
 class MuseViewProvider {
   resolveWebviewView(webviewView) {
     museView = webviewView;
@@ -190,9 +152,6 @@ class MuseViewProvider {
       if (message.command === 'fixSelection') await promptForSelection('Find bugs in this code and give me the fixed version.');
       if (message.command === 'refactorSelection') await promptForSelection('Refactor this code to be cleaner and safer. Give me the updated code.');
       if (message.command === 'askFile') await askFile();
-      if (message.command === 'signInWithPhone') await signInWithPhone();
-      if (message.command === 'completePhoneSignIn') await completePhoneSignIn();
-      if (message.command === 'signOut') await signOut();
       if (message.command === 'sendChat') await sendChatMessage(message.text);
       if (message.command === 'clearChat') await clearChat();
       if (message.command === 'setApiKey') await setApiKey();
@@ -203,9 +162,6 @@ class MuseViewProvider {
   html(webview) {
     const nonce = String(Date.now());
     const signedInName = extensionContext ? extensionContext.globalState.get('metaMuse.signedInName') : '';
-    const code = extensionContext ? extensionContext.globalState.get('metaMuse.pairingCode') : '';
-    const signInUrl = 'https://dev.meta.ai' + (code ? ('?vscodePairingCode=' + encodeURIComponent(code)) : '');
-    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data=' + encodeURIComponent(signInUrl);
     const history = extensionContext ? (extensionContext.globalState.get('metaMuse.chatHistory') || []) : [];
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const chatHtml = history.length
@@ -215,7 +171,7 @@ class MuseViewProvider {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; frame-src https://muse.ai; img-src https://api.qrserver.com;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; ">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   body { font-family: var(--vscode-font-family); color: var(--vscode-foreground); background: var(--vscode-sideBar-background); padding: 14px; }
@@ -227,7 +183,6 @@ class MuseViewProvider {
   .note { font-size: 12px; }
   .card { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center; }
   .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 8px 0; }
-  .qr { width: 220px; height: 220px; max-width: 100%; border-radius: 10px; background: white; padding: 8px; }
   .chat { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; }
   .messages { max-height: 420px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .msg { background: var(--vscode-editor-background); border: 1px solid var(--vscode-panel-border); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; }
@@ -252,21 +207,9 @@ class MuseViewProvider {
   <button class="secondary" id="fix">Fix selection</button>
   <button class="secondary" id="refactor">Refactor selection</button>
   <button class="secondary" id="file">Ask about current file</button>
-  <details class="card">
-    <summary><strong>Phone QR sign-in</strong></summary>
-    <p>${signedInName ? signedInName : 'Scan with your phone to sign in and get your API key. The QR code opens the website on your phone only.'}</p>
-    <img class="qr" src="${qrUrl}" alt="QR code to sign in on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div>
-    <button id="phone">${signedInName ? 'Sign in with phone again' : 'Sign in with phone'}</button>
-    ${signedInName ? '<button class="secondary" id="signout">Sign out</button>' : '<button class="secondary" id="complete">I signed in on my phone</button>'}
-  </details>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const send = (command) => vscode.postMessage({ command });
-  document.getElementById('phone').onclick = () => send('signInWithPhone');
-  const complete = document.getElementById('complete');
-  if (complete) complete.onclick = () => send('completePhoneSignIn');
-  const signout = document.getElementById('signout');
-  if (signout) signout.onclick = () => send('signOut');
   document.getElementById('sendChat').onclick = () => {
     const input = document.getElementById('chatInput');
     vscode.postMessage({ command: 'sendChat', text: input.value });
@@ -289,8 +232,36 @@ class MuseViewProvider {
   }
 }
 
+function registerChatParticipant(context) {
+  if (!vscode.chat || !vscode.chat.createChatParticipant) return;
+  const participant = vscode.chat.createChatParticipant('metaMuse.participant', async (request, chatContext, stream) => {
+    stream.progress('Thinking...');
+    const history = (chatContext.history || []).flatMap((turn) => {
+      if (turn.prompt) return [{ role: 'user', content: turn.prompt }];
+      if (turn.response) {
+        const text = turn.response.map((part) => part.value && part.value.value ? part.value.value : '').join('');
+        return text ? [{ role: 'assistant', content: text }] : [];
+      }
+      return [];
+    });
+    try {
+      const reply = await callMuseChat([
+        { role: 'system', content: 'You are Meta Muse inside VS Code. Help with coding clearly and directly.' },
+        ...history.slice(-20),
+        { role: 'user', content: request.prompt }
+      ]);
+      stream.markdown(reply || 'Set your Meta Model API key with **Meta Muse: Set API Key**, then try again.');
+    } catch (error) {
+      stream.markdown(String(error.message || error));
+    }
+  });
+  participant.iconPath = vscode.Uri.joinPath(context.extensionUri, 'media', 'icon.png');
+  context.subscriptions.push(participant);
+}
+
 function activate(context) {
   extensionContext = context;
+  registerChatParticipant(context);
   const provider = new MuseViewProvider();
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('metaMuse.chat', provider),
@@ -298,8 +269,6 @@ function activate(context) {
       await vscode.commands.executeCommand('workbench.view.extension.metaMuse');
     }),
     vscode.commands.registerCommand('metaMuse.openInBrowser', openBrowser),
-    vscode.commands.registerCommand('metaMuse.signInWithPhone', signInWithPhone),
-    vscode.commands.registerCommand('metaMuse.signOut', signOut),
     vscode.commands.registerCommand('metaMuse.setApiKey', setApiKey),
     vscode.commands.registerCommand('metaMuse.clearApiKey', clearApiKey),
     vscode.commands.registerCommand('metaMuse.askSelection', () => promptForSelection('Help me with this code.')),
