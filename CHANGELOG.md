@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-08
+
+- Added Test Connection button and clearer chat errors/status.
+
 ## 1.0.1 — 2026-12-08
 
 - Changed publisher name to `Djden`.

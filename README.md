@@ -4,7 +4,7 @@ Chat with Meta Muse inside VS Code.
 
 ## Install
 
-1. Download `meta-muse-vscode-1.0.1.vsix`.
+1. Download `meta-muse-vscode-1.0.2.vsix`.
 2. In VS Code, open Extensions.
 3. Click `...` and choose **Install from VSIX...**.
 4. Choose the `.vsix` file.

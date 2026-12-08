@@ -42,6 +42,10 @@
       {
         "command": "metaMuse.clearApiKey",
         "title": "Meta Muse: Clear API Key"
+      },
+      {
+        "command": "metaMuse.testConnection",
+        "title": "Meta Muse: Test Connection"
       }
     ],
     "configuration": {
@@ -137,7 +141,7 @@
   "main": "./extension.js",
   "name": "meta-muse-vscode",
   "publisher": "Djden",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",

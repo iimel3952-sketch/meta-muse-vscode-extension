@@ -74,10 +74,22 @@ async function callMuseChat(messages) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = data.error && data.error.message ? data.error.message : response.statusText;
-    throw new Error('Meta Muse API error: ' + detail);
+    throw new Error('Meta Muse API error ' + response.status + ': ' + detail);
   }
   const choice = data.choices && data.choices[0];
-  return choice && choice.message ? choice.message.content : '';
+  const content = choice && choice.message ? choice.message.content : data.output_text;
+  if (typeof content === 'string' && content.trim()) return content;
+  if (Array.isArray(content)) return content.map((part) => part.text || '').join('');
+  throw new Error('Meta Muse API returned no reply. Check your API key, billing, and model access at dev.meta.ai.');
+}
+
+async function testConnection() {
+  try {
+    const reply = await callMuseChat([{ role: 'user', content: 'Reply with: Connected' }]);
+    vscode.window.showInformationMessage(reply ? 'Meta Muse connected: ' + reply.slice(0, 80) : 'Meta Muse: set API key first.');
+  } catch (error) {
+    vscode.window.showErrorMessage(String(error.message || error));
+  }
 }
 
 async function copyPromptAndOpen(prompt) {
@@ -117,6 +129,8 @@ async function sendChatMessage(text) {
   const history = extensionContext.globalState.get('metaMuse.chatHistory') || [];
   history.push({ role: 'user', text: message, at: new Date().toISOString() });
   await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
+  history.push({ role: 'assistant', text: 'Thinking...', at: new Date().toISOString() });
+  await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
   if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
   try {
     const messages = [
@@ -124,11 +138,13 @@ async function sendChatMessage(text) {
       ...history.slice(-20).map((item) => ({ role: item.role, content: item.text }))
     ];
     const reply = await callMuseChat(messages);
+    history.pop();
     if (reply) {
       history.push({ role: 'assistant', text: reply, at: new Date().toISOString() });
       await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
     }
   } catch (error) {
+    history.pop();
     history.push({ role: 'assistant', text: String(error.message || error), at: new Date().toISOString() });
     await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
   }
@@ -156,6 +172,7 @@ class MuseViewProvider {
       if (message.command === 'clearChat') await clearChat();
       if (message.command === 'setApiKey') await setApiKey();
       if (message.command === 'getApiKey') await vscode.env.openExternal(vscode.Uri.parse('https://dev.meta.ai'));
+      if (message.command === 'testConnection') await testConnection();
     });
   }
 
@@ -201,6 +218,7 @@ class MuseViewProvider {
     <p class="note">Set your Meta Model API key once, then chat here in VS Code.</p>
     <button class="secondary" id="setApiKey">Set API Key</button>
     <button class="secondary" id="getApiKey">Get API Key</button>
+    <button class="secondary" id="testConnection">Test Connection</button>
   </div>
   <button class="secondary" id="ask">Ask about selection</button>
   <button class="secondary" id="explain">Explain selection</button>
@@ -221,6 +239,7 @@ class MuseViewProvider {
   document.getElementById('clearChat').onclick = () => send('clearChat');
   document.getElementById('setApiKey').onclick = () => send('setApiKey');
   document.getElementById('getApiKey').onclick = () => send('getApiKey');
+  document.getElementById('testConnection').onclick = () => send('testConnection');
   document.getElementById('ask').onclick = () => send('askSelection');
   document.getElementById('explain').onclick = () => send('explainSelection');
   document.getElementById('fix').onclick = () => send('fixSelection');
@@ -271,6 +290,7 @@ function activate(context) {
     vscode.commands.registerCommand('metaMuse.openInBrowser', openBrowser),
     vscode.commands.registerCommand('metaMuse.setApiKey', setApiKey),
     vscode.commands.registerCommand('metaMuse.clearApiKey', clearApiKey),
+    vscode.commands.registerCommand('metaMuse.testConnection', testConnection),
     vscode.commands.registerCommand('metaMuse.askSelection', () => promptForSelection('Help me with this code.')),
     vscode.commands.registerCommand('metaMuse.explainSelection', () => promptForSelection('Explain this code clearly.')),
     vscode.commands.registerCommand('metaMuse.fixSelection', () => promptForSelection('Find bugs in this code and give me the fixed version.')),
