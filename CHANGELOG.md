@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-08
+
+- Fixed phone sign-in confirmation button visibility and panel refresh after sign-in/sign-out.
+
 ## 0.2.0 — 2026-12-08
 
 - Added Sign in with phone using a QR code and pairing code.

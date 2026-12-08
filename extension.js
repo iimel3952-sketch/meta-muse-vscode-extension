@@ -1,6 +1,7 @@
 const vscode = require('vscode');
 
 let extensionContext;
+let museView;
 
 function museUrl() {
   return vscode.workspace.getConfiguration('metaMuse').get('url') || 'https://muse.ai';
@@ -81,6 +82,7 @@ async function completePhoneSignIn() {
   await extensionContext.globalState.update('metaMuse.signedInName', name);
   await extensionContext.globalState.update('metaMuse.signedInAt', new Date().toISOString());
   vscode.window.showInformationMessage(`Signed in to Meta Muse on this computer as ${name}.`);
+  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
   await openBrowser();
 }
 
@@ -89,10 +91,12 @@ async function signOut() {
   await extensionContext.globalState.update('metaMuse.signedInAt', undefined);
   await extensionContext.globalState.update('metaMuse.pairingCode', undefined);
   vscode.window.showInformationMessage('Signed out of Meta Muse in VS Code.');
+  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
 }
 
 class MuseViewProvider {
   resolveWebviewView(webviewView) {
+    museView = webviewView;
     webviewView.webview.options = { enableScripts: true };
     webviewView.webview.html = this.html(webviewView.webview);
     webviewView.webview.onDidReceiveMessage(async (message) => {
@@ -124,7 +128,7 @@ class MuseViewProvider {
   h1 { font-size: 20px; margin: 0 0 6px; }
   p { color: var(--vscode-descriptionForeground); line-height: 1.45; }
   button { width: 100%; margin: 6px 0; padding: 10px 12px; border: 0; border-radius: 8px; cursor: pointer; color: var(--vscode-button-foreground); background: var(--vscode-button-background); font-weight: 600; }
-  button.secondary { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); }
+  button.secondary { color: #ffffff; background: #3a3f4b; border: 1px solid #6b7280; }
   iframe { width: 100%; height: 520px; border: 1px solid var(--vscode-panel-border); border-radius: 10px; margin-top: 12px; background: white; }
   .note { font-size: 12px; }
   .card { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center; }
