@@ -1,0 +1,143 @@
+{
+  "activationEvents": [
+    "onView:metaMuse.chat",
+    "onCommand:metaMuse.openPanel",
+    "onCommand:metaMuse.openInBrowser",
+    "onCommand:metaMuse.askSelection",
+    "onCommand:metaMuse.explainSelection",
+    "onCommand:metaMuse.fixSelection",
+    "onCommand:metaMuse.refactorSelection",
+    "onCommand:metaMuse.askFile",
+    "onCommand:metaMuse.signInWithPhone",
+    "onCommand:metaMuse.signOut"
+  ],
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "metaMuse.signOut",
+        "title": "Meta Muse: Sign Out"
+      },
+      {
+        "command": "metaMuse.signInWithPhone",
+        "title": "Meta Muse: Sign In With Phone"
+      },
+      {
+        "command": "metaMuse.openPanel",
+        "title": "Meta Muse: Open Panel"
+      },
+      {
+        "command": "metaMuse.openInBrowser",
+        "title": "Meta Muse: Open in Browser"
+      },
+      {
+        "command": "metaMuse.askSelection",
+        "title": "Meta Muse: Ask About Selection"
+      },
+      {
+        "command": "metaMuse.explainSelection",
+        "title": "Meta Muse: Explain Selection"
+      },
+      {
+        "command": "metaMuse.fixSelection",
+        "title": "Meta Muse: Fix Selection"
+      },
+      {
+        "command": "metaMuse.refactorSelection",
+        "title": "Meta Muse: Refactor Selection"
+      },
+      {
+        "command": "metaMuse.askFile",
+        "title": "Meta Muse: Ask About Current File"
+      }
+    ],
+    "configuration": {
+      "properties": {
+        "metaMuse.openBrowserAfterCopy": {
+          "default": true,
+          "description": "Open Muse in the browser after copying a code prompt.",
+          "type": "boolean"
+        },
+        "metaMuse.url": {
+          "default": "https://muse.ai",
+          "description": "Muse web app URL opened by the extension.",
+          "type": "string"
+        }
+      },
+      "title": "Meta Muse"
+    },
+    "keybindings": [
+      {
+        "command": "metaMuse.openPanel",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m"
+      },
+      {
+        "command": "metaMuse.askSelection",
+        "key": "ctrl+alt+a",
+        "mac": "cmd+alt+a",
+        "when": "editorHasSelection"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "metaMuse.askSelection",
+          "group": "metaMuse@1",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "metaMuse.explainSelection",
+          "group": "metaMuse@2",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "metaMuse.fixSelection",
+          "group": "metaMuse@3",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "metaMuse.refactorSelection",
+          "group": "metaMuse@4",
+          "when": "editorHasSelection"
+        },
+        {
+          "command": "metaMuse.askFile",
+          "group": "metaMuse@5"
+        }
+      ]
+    },
+    "views": {
+      "metaMuse": [
+        {
+          "id": "metaMuse.chat",
+          "name": "Muse",
+          "type": "webview"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "icon": "media/muse.svg",
+          "id": "metaMuse",
+          "title": "Meta Muse"
+        }
+      ]
+    }
+  },
+  "description": "Use Meta Muse from VS Code with phone sign-in pairing, code prompts, explain, fix, and refactor actions.",
+  "displayName": "Meta Muse for VS Code",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "main": "./extension.js",
+  "name": "meta-muse-vscode",
+  "publisher": "palmy-flask",
+  "version": "0.2.0"
+}
