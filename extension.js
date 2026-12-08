@@ -227,41 +227,38 @@ class MuseViewProvider {
   .note { font-size: 12px; }
   .card { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center; }
   .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 8px 0; }
-  .qr { width: 260px; height: 260px; max-width: 100%; border-radius: 10px; background: white; padding: 8px; }
+  .qr { width: 220px; height: 220px; max-width: 100%; border-radius: 10px; background: white; padding: 8px; }
   .chat { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; }
-  .messages { max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .messages { max-height: 420px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .msg { background: var(--vscode-editor-background); border: 1px solid var(--vscode-panel-border); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; }
   textarea { width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical; border-radius: 8px; border: 1px solid var(--vscode-input-border); color: var(--vscode-input-foreground); background: var(--vscode-input-background); padding: 9px; font-family: var(--vscode-font-family); }
 </style>
 </head>
 <body>
   <h1>Meta Muse</h1>
-  <p>Use Muse with your code. Select code, tap an action, then paste the copied prompt into Muse.</p>
-  <div class="card">
-    <strong>${signedInName ? 'Signed in on this computer' : 'Sign in with your phone'}</strong>
-    <p>${signedInName ? signedInName : 'Scan with your phone, sign in, get your API key, then set it here to chat inside VS Code.'}</p>
-    <img class="qr" src="${qrUrl}" alt="QR code to sign in to Muse on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div><p class="note">Scan this QR code with your phone to sign in and use the VS Code extension.</p>
-    <button id="phone">${signedInName ? 'Sign in with phone again' : 'Sign in with phone'}</button>
-    ${signedInName ? '<button class="secondary" id="signout">Sign out</button>' : '<button class="secondary" id="complete">I signed in on my phone</button>'}
-  </div>
+  <p>Chat inside VS Code.</p>
   <div class="chat">
     <strong>Chat</strong>
     <div class="messages">${chatHtml}</div>
     <textarea id="chatInput" placeholder="Message Muse..."></textarea>
-    <button id="sendChat">Send to Muse</button>
+    <button id="sendChat">Send</button>
     <button class="secondary" id="clearChat">Clear chat</button>
-    <p class="note">Chat stays inside VS Code. Set your Meta Model API key once, then send messages here.</p>
+    <p class="note">Set your Meta Model API key once, then chat here in VS Code.</p>
     <button class="secondary" id="setApiKey">Set API Key</button>
     <button class="secondary" id="getApiKey">Get API Key</button>
   </div>
-  <button id="open">Open Muse</button>
   <button class="secondary" id="ask">Ask about selection</button>
   <button class="secondary" id="explain">Explain selection</button>
   <button class="secondary" id="fix">Fix selection</button>
   <button class="secondary" id="refactor">Refactor selection</button>
   <button class="secondary" id="file">Ask about current file</button>
-  <p class="note">If Muse does not load inside this panel, use Open Muse. Sign-in happens on muse.ai.</p>
-  <iframe src="${museUrl()}" title="Meta Muse"></iframe>
+  <details class="card">
+    <summary><strong>Phone QR sign-in</strong></summary>
+    <p>${signedInName ? signedInName : 'Scan with your phone to sign in and get your API key. The QR code opens the website on your phone only.'}</p>
+    <img class="qr" src="${qrUrl}" alt="QR code to sign in on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div>
+    <button id="phone">${signedInName ? 'Sign in with phone again' : 'Sign in with phone'}</button>
+    ${signedInName ? '<button class="secondary" id="signout">Sign out</button>' : '<button class="secondary" id="complete">I signed in on my phone</button>'}
+  </details>
 <script nonce="${nonce}">
   const vscode = acquireVsCodeApi();
   const send = (command) => vscode.postMessage({ command });
@@ -281,7 +278,6 @@ class MuseViewProvider {
   document.getElementById('clearChat').onclick = () => send('clearChat');
   document.getElementById('setApiKey').onclick = () => send('setApiKey');
   document.getElementById('getApiKey').onclick = () => send('getApiKey');
-  document.getElementById('open').onclick = () => send('openBrowser');
   document.getElementById('ask').onclick = () => send('askSelection');
   document.getElementById('explain').onclick = () => send('explainSelection');
   document.getElementById('fix').onclick = () => send('fixSelection');

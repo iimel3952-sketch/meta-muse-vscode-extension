@@ -4,7 +4,7 @@ Use Meta Muse from VS Code.
 
 ## Install
 
-1. Download `meta-muse-vscode-0.4.1.vsix`.
+1. Download `meta-muse-vscode-0.5.0.vsix`.
 2. In VS Code, open Extensions.
 3. Click `...` → **Install from VSIX...**
 4. Choose the `.vsix` file.

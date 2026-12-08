@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 — 2026-12-08
+
+- Chat is now first in the panel. Phone QR sign-in is collapsed at the bottom.
+- Removed embedded Muse website iframe from the panel.
+
 ## 0.4.1 — 2026-12-08
 
 - Fixed Marketplace publisher ID to `Palmy`.
