@@ -4,7 +4,7 @@ Use Meta Muse from VS Code.
 
 ## Install
 
-1. Download `meta-muse-vscode-0.3.1.vsix`.
+1. Download `meta-muse-vscode-0.4.0.vsix`.
 2. In VS Code, open Extensions.
 3. Click `...` → **Install from VSIX...**
 4. Choose the `.vsix` file.
@@ -35,7 +35,7 @@ Use Meta Muse from VS Code.
   - `Ctrl+Alt+M` / `Cmd+Alt+M`: Open Meta Muse panel.
   - `Ctrl+Alt+A` / `Cmd+Alt+A`: Ask about selection.
 
-Code actions copy a ready-to-paste prompt with the file name, line numbers, language, and selected code, then open Muse so you can paste it in.
+Chat and code actions stay inside VS Code using the Meta Model API. Set your API key once with **Meta Muse: Set API Key**.
 
 ## Settings
 
@@ -45,3 +45,11 @@ Code actions copy a ready-to-paste prompt with the file name, line numbers, lang
 ## Note
 
 This extension opens Muse on the web and prepares code prompts. Sign-in happens on muse.ai. It does not store your Muse password or API key.
+
+
+## Chat inside VS Code
+
+1. Scan the QR code with your phone and sign in at dev.meta.ai.
+2. Create a Meta Model API key.
+3. In VS Code, click **Set API Key** and paste it.
+4. Chat in the Meta Muse panel. Messages stay in VS Code.

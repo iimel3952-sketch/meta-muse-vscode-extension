@@ -9,7 +9,9 @@
     "onCommand:metaMuse.refactorSelection",
     "onCommand:metaMuse.askFile",
     "onCommand:metaMuse.signInWithPhone",
-    "onCommand:metaMuse.signOut"
+    "onCommand:metaMuse.signOut",
+    "onCommand:metaMuse.setApiKey",
+    "onCommand:metaMuse.clearApiKey"
   ],
   "categories": [
     "AI",
@@ -53,18 +55,36 @@
       {
         "command": "metaMuse.askFile",
         "title": "Meta Muse: Ask About Current File"
+      },
+      {
+        "command": "metaMuse.setApiKey",
+        "title": "Meta Muse: Set API Key"
+      },
+      {
+        "command": "metaMuse.clearApiKey",
+        "title": "Meta Muse: Clear API Key"
       }
     ],
     "configuration": {
       "properties": {
         "metaMuse.openBrowserAfterCopy": {
-          "default": true,
+          "default": false,
           "description": "Open Muse in the browser after copying a code prompt.",
           "type": "boolean"
         },
         "metaMuse.url": {
           "default": "https://muse.ai",
           "description": "Muse web app URL opened by the extension.",
+          "type": "string"
+        },
+        "metaMuse.model": {
+          "default": "muse-spark-1.3",
+          "description": "Meta Model API model ID used for in-VS Code chat.",
+          "type": "string"
+        },
+        "metaMuse.apiBaseUrl": {
+          "default": "https://api.meta.ai/v1",
+          "description": "Meta Model API base URL.",
           "type": "string"
         }
       },
@@ -130,7 +150,7 @@
       ]
     }
   },
-  "description": "Use Meta Muse from VS Code with chat, phone sign-in pairing, and code actions.",
+  "description": "Chat with Meta Muse inside VS Code with phone QR sign-in, API key setup, and code actions.",
   "displayName": "Meta Muse for VS Code",
   "engines": {
     "vscode": "^1.85.0"
@@ -139,5 +159,5 @@
   "main": "./extension.js",
   "name": "meta-muse-vscode",
   "publisher": "palmy-flask",
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

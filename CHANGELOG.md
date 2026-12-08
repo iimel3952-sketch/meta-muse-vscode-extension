@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-08
+
+- Chat now stays inside VS Code using Meta Model API (`https://api.meta.ai/v1`, model `muse-spark-1.3`).
+- Added Set API Key / Clear API Key with VS Code Secret Storage.
+- Code actions send prompts to in-VS Code chat instead of the website.
+
 ## 0.3.1 — 2026-12-08
 
 - QR code is always visible in the panel, larger, and includes the pairing code in the sign-in link.
