@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-08
+
+- Fixed Marketplace publisher ID to `Palmy`.
+
 ## 0.4.0 — 2026-12-08
 
 - Chat now stays inside VS Code using Meta Model API (`https://api.meta.ai/v1`, model `muse-spark-1.3`).
