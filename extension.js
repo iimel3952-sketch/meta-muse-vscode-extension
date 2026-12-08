@@ -83,6 +83,53 @@ async function callMuseChat(messages) {
   throw new Error('Meta Muse API returned no reply. Check your API key, billing, and model access at dev.meta.ai.');
 }
 
+async function setWhatsApp() {
+  const key = await vscode.window.showInputBox({
+    title: 'WhatsApp agent API key',
+    prompt: 'Paste your WhatsApp agent API key from WhatsApp agent chat > Chat info > API key.',
+    password: true,
+    ignoreFocusOut: true
+  });
+  if (!key) return;
+  const userId = await vscode.window.showInputBox({
+    title: 'WhatsApp user ID',
+    prompt: 'Enter your WhatsApp user ID, or leave blank if your agent sends to you by default.',
+    ignoreFocusOut: true
+  });
+  await extensionContext.secrets.store('metaMuse.whatsappApiKey', key.trim());
+  await extensionContext.globalState.update('metaMuse.whatsappUserId', (userId || '').trim());
+  vscode.window.showInformationMessage('WhatsApp reply forwarding saved.');
+}
+
+async function sendReplyToWhatsApp(text) {
+  const enabled = vscode.workspace.getConfiguration('metaMuse').get('sendRepliesToWhatsApp');
+  if (!enabled) return;
+  const apiKey = await extensionContext.secrets.get('metaMuse.whatsappApiKey');
+  const userId = extensionContext.globalState.get('metaMuse.whatsappUserId');
+  if (!apiKey || !userId) return;
+  const to = userId.startsWith('user:') ? userId : 'user:' + userId;
+  const response = await fetch('https://api.whatsapp.com/agent/v1/messages', {
+    method: 'POST',
+    headers: { 'Authorization': 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to,
+      type: 'text',
+      text: { body: String(text).slice(0, 4096) }
+    })
+  });
+  if (!response.ok) throw new Error('WhatsApp send failed: ' + response.status);
+}
+
+async function testWhatsApp() {
+  try {
+    await sendReplyToWhatsApp('Meta Muse VS Code chat is connected to WhatsApp.');
+    vscode.window.showInformationMessage('WhatsApp test sent. Check WhatsApp on your iPhone.');
+  } catch (error) {
+    vscode.window.showErrorMessage(String(error.message || error));
+  }
+}
+
 async function testConnection() {
   try {
     const reply = await callMuseChat([{ role: 'user', content: 'Reply with: Connected' }]);
@@ -141,6 +188,7 @@ async function sendChatMessage(text) {
     history.pop();
     if (reply) {
       history.push({ role: 'assistant', text: reply, at: new Date().toISOString() });
+      try { await sendReplyToWhatsApp(reply); } catch (error) { vscode.window.showWarningMessage(String(error.message || error)); }
       await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
     }
   } catch (error) {
@@ -173,6 +221,8 @@ class MuseViewProvider {
       if (message.command === 'setApiKey') await setApiKey();
       if (message.command === 'getApiKey') await vscode.env.openExternal(vscode.Uri.parse('https://dev.meta.ai'));
       if (message.command === 'testConnection') await testConnection();
+      if (message.command === 'setWhatsApp') await setWhatsApp();
+      if (message.command === 'testWhatsApp') await testWhatsApp();
     });
   }
 
@@ -219,6 +269,8 @@ class MuseViewProvider {
     <button class="secondary" id="setApiKey">Set API Key</button>
     <button class="secondary" id="getApiKey">Get API Key</button>
     <button class="secondary" id="testConnection">Test Connection</button>
+    <button class="secondary" id="setWhatsApp">Send replies to WhatsApp</button>
+    <button class="secondary" id="testWhatsApp">Test WhatsApp</button>
   </div>
   <button class="secondary" id="ask">Ask about selection</button>
   <button class="secondary" id="explain">Explain selection</button>
@@ -240,6 +292,8 @@ class MuseViewProvider {
   document.getElementById('setApiKey').onclick = () => send('setApiKey');
   document.getElementById('getApiKey').onclick = () => send('getApiKey');
   document.getElementById('testConnection').onclick = () => send('testConnection');
+  document.getElementById('setWhatsApp').onclick = () => send('setWhatsApp');
+  document.getElementById('testWhatsApp').onclick = () => send('testWhatsApp');
   document.getElementById('ask').onclick = () => send('askSelection');
   document.getElementById('explain').onclick = () => send('explainSelection');
   document.getElementById('fix').onclick = () => send('fixSelection');
@@ -270,6 +324,7 @@ function registerChatParticipant(context) {
         { role: 'user', content: request.prompt }
       ]);
       stream.markdown(reply || 'Set your Meta Model API key with **Meta Muse: Set API Key**, then try again.');
+      if (reply) { try { await sendReplyToWhatsApp(reply); } catch (_) {} }
     } catch (error) {
       stream.markdown(String(error.message || error));
     }
@@ -291,6 +346,8 @@ function activate(context) {
     vscode.commands.registerCommand('metaMuse.setApiKey', setApiKey),
     vscode.commands.registerCommand('metaMuse.clearApiKey', clearApiKey),
     vscode.commands.registerCommand('metaMuse.testConnection', testConnection),
+    vscode.commands.registerCommand('metaMuse.setWhatsApp', setWhatsApp),
+    vscode.commands.registerCommand('metaMuse.testWhatsApp', testWhatsApp),
     vscode.commands.registerCommand('metaMuse.askSelection', () => promptForSelection('Help me with this code.')),
     vscode.commands.registerCommand('metaMuse.explainSelection', () => promptForSelection('Explain this code clearly.')),
     vscode.commands.registerCommand('metaMuse.fixSelection', () => promptForSelection('Find bugs in this code and give me the fixed version.')),

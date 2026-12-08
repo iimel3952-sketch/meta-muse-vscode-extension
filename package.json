@@ -46,6 +46,14 @@
       {
         "command": "metaMuse.testConnection",
         "title": "Meta Muse: Test Connection"
+      },
+      {
+        "command": "metaMuse.setWhatsApp",
+        "title": "Meta Muse: Set WhatsApp Reply Forwarding"
+      },
+      {
+        "command": "metaMuse.testWhatsApp",
+        "title": "Meta Muse: Test WhatsApp Reply"
       }
     ],
     "configuration": {
@@ -59,6 +67,11 @@
           "default": "https://api.meta.ai/v1",
           "description": "Meta Model API base URL.",
           "type": "string"
+        },
+        "metaMuse.sendRepliesToWhatsApp": {
+          "default": true,
+          "description": "Send VS Code chat replies to WhatsApp after WhatsApp forwarding is set up.",
+          "type": "boolean"
         }
       },
       "title": "Meta Muse"
@@ -141,7 +154,7 @@
   "main": "./extension.js",
   "name": "meta-muse-vscode",
   "publisher": "Djden",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",

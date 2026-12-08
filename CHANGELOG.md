@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 — 2026-12-08
+
+- Added WhatsApp reply forwarding for VS Code chat replies.
+
 ## 1.0.2 — 2026-12-08
 
 - Added Test Connection button and clearer chat errors/status.
