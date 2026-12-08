@@ -4,7 +4,7 @@ Use Meta Muse from VS Code.
 
 ## Install
 
-1. Download `meta-muse-vscode-0.2.1.vsix`.
+1. Download `meta-muse-vscode-0.3.0.vsix`.
 2. In VS Code, open Extensions.
 3. Click `...` → **Install from VSIX...**
 4. Choose the `.vsix` file.
@@ -24,6 +24,7 @@ Use Meta Muse from VS Code.
 - Sign in with your phone using a QR code and pairing code.
 
 - Opens Muse from VS Code.
+- Chat box in the Meta Muse panel.
 - Ask about selected code.
 - Explain selected code.
 - Fix selected code.

@@ -86,6 +86,21 @@ async function completePhoneSignIn() {
   await openBrowser();
 }
 
+async function sendChatMessage(text) {
+  const message = String(text || '').trim();
+  if (!message) return;
+  const history = extensionContext.globalState.get('metaMuse.chatHistory') || [];
+  history.push({ role: 'user', text: message, at: new Date().toISOString() });
+  await extensionContext.globalState.update('metaMuse.chatHistory', history.slice(-50));
+  await copyPromptAndOpen(message);
+  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
+}
+
+async function clearChat() {
+  await extensionContext.globalState.update('metaMuse.chatHistory', []);
+  if (museView) museView.webview.html = new MuseViewProvider().html(museView.webview);
+}
+
 async function signOut() {
   await extensionContext.globalState.update('metaMuse.signedInName', undefined);
   await extensionContext.globalState.update('metaMuse.signedInAt', undefined);
@@ -109,6 +124,8 @@ class MuseViewProvider {
       if (message.command === 'signInWithPhone') await signInWithPhone();
       if (message.command === 'completePhoneSignIn') await completePhoneSignIn();
       if (message.command === 'signOut') await signOut();
+      if (message.command === 'sendChat') await sendChatMessage(message.text);
+      if (message.command === 'clearChat') await clearChat();
     });
   }
 
@@ -117,6 +134,11 @@ class MuseViewProvider {
     const signedInName = extensionContext ? extensionContext.globalState.get('metaMuse.signedInName') : '';
     const code = extensionContext ? extensionContext.globalState.get('metaMuse.pairingCode') : '';
     const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(museUrl());
+    const history = extensionContext ? (extensionContext.globalState.get('metaMuse.chatHistory') || []) : [];
+    const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const chatHtml = history.length
+      ? history.map((item) => `<div class="msg ${item.role}"><strong>${item.role === 'user' ? 'You' : 'Muse'}</strong><div>${escapeHtml(item.text)}</div></div>`).join('')
+      : '<p class="note">No messages yet. Type below and send to Muse.</p>';
     return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -134,6 +156,10 @@ class MuseViewProvider {
   .card { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center; }
   .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 8px 0; }
   .qr { width: 220px; height: 220px; border-radius: 10px; background: white; padding: 8px; }
+  .chat { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; }
+  .messages { max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .msg { background: var(--vscode-editor-background); border: 1px solid var(--vscode-panel-border); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 76px; resize: vertical; border-radius: 8px; border: 1px solid var(--vscode-input-border); color: var(--vscode-input-foreground); background: var(--vscode-input-background); padding: 9px; font-family: var(--vscode-font-family); }
 </style>
 </head>
 <body>
@@ -145,6 +171,14 @@ class MuseViewProvider {
     ${signedInName ? '' : `<img class="qr" src="${qrUrl}" alt="QR code to open Muse on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div>`}
     <button id="phone">${signedInName ? 'Sign in with phone again' : 'Sign in with phone'}</button>
     ${signedInName ? '<button class="secondary" id="signout">Sign out</button>' : '<button class="secondary" id="complete">I signed in on my phone</button>'}
+  </div>
+  <div class="chat">
+    <strong>Chat</strong>
+    <div class="messages">${chatHtml}</div>
+    <textarea id="chatInput" placeholder="Message Muse..."></textarea>
+    <button id="sendChat">Send to Muse</button>
+    <button class="secondary" id="clearChat">Clear chat</button>
+    <p class="note">Send copies your message and opens Muse so you can paste and chat there.</p>
   </div>
   <button id="open">Open Muse</button>
   <button class="secondary" id="ask">Ask about selection</button>
@@ -162,6 +196,15 @@ class MuseViewProvider {
   if (complete) complete.onclick = () => send('completePhoneSignIn');
   const signout = document.getElementById('signout');
   if (signout) signout.onclick = () => send('signOut');
+  document.getElementById('sendChat').onclick = () => {
+    const input = document.getElementById('chatInput');
+    vscode.postMessage({ command: 'sendChat', text: input.value });
+    input.value = '';
+  };
+  document.getElementById('chatInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) document.getElementById('sendChat').click();
+  });
+  document.getElementById('clearChat').onclick = () => send('clearChat');
   document.getElementById('open').onclick = () => send('openBrowser');
   document.getElementById('ask').onclick = () => send('askSelection');
   document.getElementById('explain').onclick = () => send('explainSelection');

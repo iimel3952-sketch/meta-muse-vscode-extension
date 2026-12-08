@@ -130,7 +130,7 @@
       ]
     }
   },
-  "description": "Use Meta Muse from VS Code with phone sign-in pairing, code prompts, explain, fix, and refactor actions.",
+  "description": "Use Meta Muse from VS Code with chat, phone sign-in pairing, and code actions.",
   "displayName": "Meta Muse for VS Code",
   "engines": {
     "vscode": "^1.85.0"
@@ -139,5 +139,5 @@
   "main": "./extension.js",
   "name": "meta-muse-vscode",
   "publisher": "palmy-flask",
-  "version": "0.2.1"
+  "version": "0.3.0"
 }

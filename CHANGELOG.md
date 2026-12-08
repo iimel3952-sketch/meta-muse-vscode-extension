@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — 2026-12-08
+
+- Added chat box with message history, Send to Muse, and Clear chat.
+
 ## 0.2.1 — 2026-12-08
 
 - Fixed phone sign-in confirmation button visibility and panel refresh after sign-in/sign-out.
