@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-08
+
+- Changed publisher name to `Djden`.
+
 ## 1.0.0 — 2026-12-08
 
 - Real VS Code extension package with icon, Marketplace metadata, chat panel, and `@muse` chat participant.

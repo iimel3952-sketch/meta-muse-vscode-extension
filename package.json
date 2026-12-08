@@ -136,8 +136,8 @@
   "license": "SEE LICENSE IN LICENSE.md",
   "main": "./extension.js",
   "name": "meta-muse-vscode",
-  "publisher": "Palmy",
-  "version": "1.0.0",
+  "publisher": "Djden",
+  "version": "1.0.1",
   "icon": "media/icon.png",
   "repository": {
     "type": "git",
