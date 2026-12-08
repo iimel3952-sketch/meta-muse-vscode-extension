@@ -139,5 +139,5 @@
   "main": "./extension.js",
   "name": "meta-muse-vscode",
   "publisher": "palmy-flask",
-  "version": "0.3.0"
+  "version": "0.3.1"
 }

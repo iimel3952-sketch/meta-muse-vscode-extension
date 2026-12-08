@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-08
+
+- QR code is always visible in the panel, larger, and includes the pairing code in the sign-in link.
+
 ## 0.3.0 — 2026-12-08
 
 - Added chat box with message history, Send to Muse, and Clear chat.

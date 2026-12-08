@@ -133,7 +133,8 @@ class MuseViewProvider {
     const nonce = String(Date.now());
     const signedInName = extensionContext ? extensionContext.globalState.get('metaMuse.signedInName') : '';
     const code = extensionContext ? extensionContext.globalState.get('metaMuse.pairingCode') : '';
-    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=' + encodeURIComponent(museUrl());
+    const signInUrl = museUrl() + (code ? ('?vscodePairingCode=' + encodeURIComponent(code)) : '');
+    const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=12&data=' + encodeURIComponent(signInUrl);
     const history = extensionContext ? (extensionContext.globalState.get('metaMuse.chatHistory') || []) : [];
     const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const chatHtml = history.length
@@ -155,7 +156,7 @@ class MuseViewProvider {
   .note { font-size: 12px; }
   .card { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; text-align: center; }
   .code { font-size: 22px; font-weight: 800; letter-spacing: 2px; margin: 8px 0; }
-  .qr { width: 220px; height: 220px; border-radius: 10px; background: white; padding: 8px; }
+  .qr { width: 260px; height: 260px; max-width: 100%; border-radius: 10px; background: white; padding: 8px; }
   .chat { border: 1px solid var(--vscode-panel-border); border-radius: 12px; padding: 12px; margin: 12px 0; }
   .messages { max-height: 320px; overflow: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .msg { background: var(--vscode-editor-background); border: 1px solid var(--vscode-panel-border); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; }
@@ -168,7 +169,7 @@ class MuseViewProvider {
   <div class="card">
     <strong>${signedInName ? 'Signed in on this computer' : 'Sign in with your phone'}</strong>
     <p>${signedInName ? signedInName : 'Scan with your phone, sign in to Muse, then confirm here.'}</p>
-    ${signedInName ? '' : `<img class="qr" src="${qrUrl}" alt="QR code to open Muse on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div>`}
+    <img class="qr" src="${qrUrl}" alt="QR code to sign in to Muse on your phone"><div class="code">${code || 'Tap Sign in with phone'}</div><p class="note">Scan this QR code with your phone to sign in and use the VS Code extension.</p>
     <button id="phone">${signedInName ? 'Sign in with phone again' : 'Sign in with phone'}</button>
     ${signedInName ? '<button class="secondary" id="signout">Sign out</button>' : '<button class="secondary" id="complete">I signed in on my phone</button>'}
   </div>
